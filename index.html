@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Читач со глас - Edge верзија</title>
+    <title>Читач со глас - поправен</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -112,7 +112,8 @@
         #text-area .actions button { background: #1a2a3a; color: #ccd; border: 1px solid #2a3a4a; padding: 5px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; }
         #text-area .actions button:hover { background: #2a3a4a; }
 
-        .footnote { color: #445577; font-size: 12px; margin-top: 14px; }
+        .footnote { color: #445577; font-size: 13px; margin-top: 16px; line-height: 1.6; }
+        .footnote strong { color: #ffdd77; }
         .footnote span { color: #88aadd; }
 
         @media (max-width: 600px) {
@@ -125,7 +126,7 @@
 <body>
 <div id="app">
     <div id="card">
-        <h1>📖 Читач со глас <small>за Microsoft Edge – македонски гласови</small></h1>
+        <h1>📖 Читач со глас <small>поправен – гласот работи при читање</small></h1>
 
         <div class="controls">
             <label>
@@ -152,13 +153,17 @@
         </div>
 
         <div id="text-area">
-            <textarea id="bookText" placeholder="Залепи македонски текст...">Ова е тест за гласовно читање на македонски. Доколку го слушате ова, гласот работи правилно. Притиснете „Тест глас“ за да проверите.</textarea>
+            <textarea id="bookText" placeholder="Залепи македонски текст...">Ова е тест за гласовно читање. Прво притиснете „Тест глас“ за да проверите дали слушате. Потоа притиснете „Читај“ – гласот ќе го изговара секој збор. Доцнењето (ms) е време помеѓу зборовите – помала бројка = побрзо, поголема = побавно. Уживајте!</textarea>
             <div class="actions">
                 <button id="loadSampleBtn">📄 Пример</button>
                 <button id="clearTextBtn">🗑 Исчисти</button>
             </div>
         </div>
-        <div class="footnote">✦ <span>Прво притисни „Тест глас“</span> за да провериш дали слушаш ✦</div>
+        <div class="footnote">
+            🔹 <strong>Како работи:</strong> Изберете глас, притиснете <span>„Тест глас“</span> за проверка.<br>
+            🔹 <strong>Доцнење (ms):</strong> <span>помала бројка = побрзо</span> (на пр. 150 ms), <span>поголема = побавно</span> (на пр. 800 ms).<br>
+            🔹 <strong>Гласот</strong> се активира за секој збор додека читате.
+        </div>
     </div>
 </div>
 
@@ -185,8 +190,9 @@
     let speechSynth = window.speechSynthesis;
     let voices = [];
     let currentUtterance = null;
+    let isSpeaking = false;
 
-    // Помошни функции
+    // Помошни
     function splitWords(text) {
         return text.match(/[\p{L}\p{N}']+|[.,!?;:…—\-"“”‘’()]+/gu) || [];
     }
@@ -197,10 +203,14 @@
         wordCounter.textContent = `${done} / ${total}`;
     }
 
-    // ГОВОР
+    // ГОВОР со callback
     function speakText(text, callback) {
         if (!speechSynth) { if(callback) callback(); return; }
-        if (currentUtterance) speechSynth.cancel();
+        // Откажи претходен говор за да не се меша
+        if (currentUtterance) {
+            speechSynth.cancel();
+            currentUtterance = null;
+        }
         const utterance = new SpeechSynthesisUtterance(text);
         const selected = voiceSelect.value;
         if (selected) {
@@ -214,11 +224,19 @@
         if (callback) {
             utterance.onend = callback;
         }
-        speechSynth.speak(utterance);
+        // Мала пауза пред да почне говор (50ms)
+        setTimeout(() => {
+            speechSynth.speak(utterance);
+        }, 50);
     }
 
     function showWord(index) {
-        if (index >= words.length) { stopReading(); wordDisplay.textContent = '🎉 Крај!'; statusEl.textContent = 'Завршено'; return; }
+        if (index >= words.length) {
+            stopReading();
+            wordDisplay.textContent = '🎉 Крај на текстот!';
+            statusEl.textContent = 'Завршено';
+            return;
+        }
         const word = words[index];
         wordDisplay.textContent = word;
         wordDisplay.classList.add('pulse');
@@ -227,8 +245,12 @@
         currentIndex = index;
         updateProgress();
         statusEl.textContent = `Чита (${index+1}/${words.length})`;
-        // Изговори го зборот
-        speakText(word);
+        // Изговори го зборот – со callback за да знаеме кога завршил
+        speakText(word, () => {
+            // Говорот заврши
+            isSpeaking = false;
+        });
+        isSpeaking = true;
     }
 
     // Контроли
@@ -281,6 +303,7 @@
             clearInterval(timerId); timerId = null;
             if (speechSynth) speechSynth.cancel();
             wordDisplay.classList.remove('speaking');
+            isSpeaking = false;
         } else if (isPaused) {
             isPaused = false;
             statusEl.textContent = 'Продолжува...';
@@ -305,6 +328,7 @@
         statusEl.textContent = 'Завршено';
         if (speechSynth) speechSynth.cancel();
         wordDisplay.classList.remove('speaking');
+        isSpeaking = false;
     }
 
     function resetAll() {
@@ -322,9 +346,10 @@
         wordCounter.textContent = '0 / 0';
         if (speechSynth) speechSynth.cancel();
         wordDisplay.classList.remove('speaking');
+        isSpeaking = false;
     }
 
-    // Пополни гласови – приоритет mk, sr, bg
+    // Пополни гласови
     function populateVoices() {
         voices = speechSynth ? speechSynth.getVoices() : [];
         voiceSelect.innerHTML = '';
@@ -352,7 +377,6 @@
             opt.textContent = `${flag} ${v.name} (${v.lang})`;
             voiceSelect.appendChild(opt);
         });
-        // Избери прв македонски, инаку српски, инаку бугарски
         const first = voices.find(v => v.lang.startsWith('mk')) ||
                       voices.find(v => v.lang.startsWith('sr')) ||
                       voices.find(v => v.lang.startsWith('bg')) ||
@@ -360,10 +384,8 @@
         if (first) voiceSelect.value = first.name;
     }
 
-    // Иницијализација на гласови – со повторен обид
     function initVoices() {
         if (speechSynth) {
-            // Edge често ги вчитува гласовите со задоцнување
             let attempts = 0;
             const tryPopulate = () => {
                 const v = speechSynth.getVoices();
@@ -373,12 +395,10 @@
                     attempts++;
                     setTimeout(tryPopulate, 300);
                 } else {
-                    // ако сè уште нема, стави празно
                     voiceSelect.innerHTML = '<option value="">⚠️ Нема гласови</option>';
                 }
             };
             tryPopulate();
-            // исто така слушај на onvoiceschanged
             speechSynth.onvoiceschanged = () => {
                 populateVoices();
             };
@@ -439,10 +459,11 @@
     });
 
     loadSampleBtn.addEventListener('click', () => {
-        bookText.value = `Ова е пример за читање на македонски. 
-        Притиснете го копчето „Тест глас“ за да проверите дали слушате. 
-        Потоа притиснете „Читај“ за да почнете збор по збор. 
-        Доцнењето можете да го прилагодите.`;
+        bookText.value = `Ова е пример за читање на македонски со глас. 
+Прво притиснете го копчето „Тест глас“ за да проверите дали слушате. 
+Потоа притиснете „Читај“ – гласот ќе го изговара секој збор. 
+Доцнењето (ms) е време помеѓу зборовите – помала бројка = побрзо (на пр. 150 ms), поголема = побавно (на пр. 800 ms). 
+Уживајте во читањето!`;
         resetAll();
     });
     clearTextBtn.addEventListener('click', () => { bookText.value = ''; resetAll(); });
@@ -453,14 +474,13 @@
     resetAll();
     loadSampleBtn.click();
 
-    // Дополнително: ако корисникот кликне на страницата, обид се да ги вчиташ гласовите (за Edge)
     document.addEventListener('click', () => {
         if (speechSynth && voices.length === 0) {
             initVoices();
         }
     });
 
-    console.log('📖 Читач со глас за Edge подготвен. Притисни "Тест глас" за проверка.');
+    console.log('📖 Читач со глас – поправен. Тестот работи, а сега и читањето има глас.');
 </script>
 </body>
 </html>

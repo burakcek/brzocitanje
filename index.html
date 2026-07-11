@@ -3,12 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Читач со избор на глас</title>
+    <title>Читач со глас - македонски</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             background: #0a0a20;
-            font-family: 'Georgia', serif;
+            font-family: 'Georgia', 'Times New Roman', serif;
             color: #eee;
             display: flex;
             justify-content: center;
@@ -16,10 +21,13 @@
             min-height: 100vh;
             overflow: hidden;
         }
+
         #stars {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
             z-index: 0;
         }
@@ -31,53 +39,72 @@
             animation: twinkle 3s infinite alternate;
         }
         @keyframes twinkle {
-            0% { opacity: 0.2; }
+            0% { opacity: 0.15; }
             100% { opacity: 0.9; }
         }
+
         #app {
             position: relative;
             z-index: 1;
-            max-width: 850px;
+            max-width: 840px;
             width: 100%;
             padding: 20px;
             text-align: center;
         }
+
         #card {
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.65);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 200, 100, 0.12);
             border-radius: 40px;
             padding: 28px 22px 22px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.8);
         }
+
         h1 {
             color: #ffdd88;
-            font-size: 26px;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(255,200,100,0.2);
             letter-spacing: 1px;
         }
         h1 small {
             display: block;
-            font-size: 13px;
+            font-size: 14px;
             color: #88aadd;
             font-weight: normal;
             margin-top: 2px;
+            letter-spacing: 0.3px;
         }
+
+        .badge-voice {
+            display: inline-block;
+            background: #1a2a3a;
+            color: #88ddff;
+            font-size: 13px;
+            padding: 4px 16px;
+            border-radius: 30px;
+            margin: 6px 0 14px;
+            border: 1px solid #2a4a5a;
+            font-family: 'Courier New', monospace;
+        }
+
         .controls {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             justify-content: center;
             align-items: center;
-            margin: 12px 0 14px;
+            margin: 10px 0 14px;
         }
         .controls label {
             color: #aac;
             font-size: 14px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
-        .controls select, .controls input[type="number"] {
+        .controls select {
             background: #1a2a3a;
             color: #fff;
             border: 1px solid #3a4a5a;
@@ -85,6 +112,7 @@
             padding: 5px 8px;
             font-size: 14px;
             font-family: inherit;
+            max-width: 160px;
         }
         .controls input[type="range"] {
             width: 100px;
@@ -93,6 +121,16 @@
             height: 4px;
             border-radius: 4px;
             cursor: pointer;
+        }
+        .controls input[type="number"] {
+            width: 60px;
+            padding: 4px 6px;
+            background: #1a2a3a;
+            border: 1px solid #3a4a5a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
         }
         .controls button {
             background: #ffdd77;
@@ -105,14 +143,47 @@
             transition: 0.2s;
             font-size: 15px;
             min-width: 75px;
+            box-shadow: 0 0 20px rgba(255,200,100,0.1);
         }
-        .controls button:hover { transform: scale(1.04); box-shadow: 0 0 25px rgba(255,200,100,0.3); }
-        .controls button:disabled { opacity: 0.4; transform: none; cursor: default; }
-        .controls button.secondary { background: #2a3a4a; color: #ccd; }
-        .controls button.secondary:hover { background: #3a4a5a; }
+        .controls button:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 30px rgba(255,200,100,0.3);
+        }
+        .controls button:disabled {
+            opacity: 0.4;
+            transform: none;
+            cursor: default;
+            box-shadow: none;
+        }
+        .controls button.secondary {
+            background: #2a3a4a;
+            color: #ccd;
+            box-shadow: none;
+        }
+        .controls button.secondary:hover {
+            background: #3a4a5a;
+            transform: scale(1.02);
+        }
+        .controls button.voice-toggle {
+            background: #1a3a4a;
+            color: #88ddff;
+            box-shadow: none;
+            min-width: auto;
+            padding: 7px 14px;
+            font-size: 13px;
+            border: 1px solid #2a5a6a;
+        }
+        .controls button.voice-toggle.on {
+            background: #2a5a6a;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(100,200,255,0.15);
+        }
+        .controls button.voice-toggle:hover {
+            background: #2a4a5a;
+        }
 
         #word-display {
-            min-height: 120px;
+            min-height: 130px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -120,24 +191,30 @@
             font-weight: bold;
             color: #ffdd88;
             text-shadow: 0 0 40px rgba(255,200,100,0.3);
-            padding: 16px 10px;
-            border-radius: 20px;
+            padding: 18px 12px;
+            border-radius: 24px;
             background: rgba(255,255,255,0.02);
             border: 1px solid rgba(255,200,100,0.05);
-            margin: 6px 0;
-            transition: all 0.2s;
+            margin: 6px 0 8px;
+            transition: all 0.2s ease;
             word-break: break-word;
             line-height: 1.4;
         }
-        #word-display.pulse { transform: scale(1.05); text-shadow: 0 0 70px rgba(255,200,100,0.7); }
-        #word-display.speaking { color: #aaddff; text-shadow: 0 0 50px rgba(100,200,255,0.4); }
+        #word-display.pulse {
+            transform: scale(1.05);
+            text-shadow: 0 0 70px rgba(255,200,100,0.7), 0 0 120px rgba(255,150,50,0.2);
+        }
+        #word-display.speaking {
+            color: #aaddff;
+            text-shadow: 0 0 50px rgba(100,200,255,0.4);
+        }
 
         #progress-bar {
             width: 100%;
             height: 4px;
             background: #1a2a2a;
             border-radius: 4px;
-            margin: 12px 0 6px;
+            margin: 14px 0 8px;
             overflow: hidden;
         }
         #progress-fill {
@@ -145,20 +222,23 @@
             width: 0%;
             background: linear-gradient(90deg, #88ddff, #ffdd77);
             border-radius: 4px;
-            transition: width 0.25s;
+            transition: width 0.25s ease;
         }
+
         #info {
             display: flex;
             justify-content: space-between;
             color: #667799;
             font-size: 13px;
-            font-family: monospace;
+            font-family: 'Courier New', monospace;
             margin-top: 4px;
         }
-        #info .status { color: #88aadd; }
+        #info .status {
+            color: #88aadd;
+        }
 
         #text-area {
-            margin-top: 16px;
+            margin-top: 18px;
         }
         #text-area textarea {
             width: 100%;
@@ -171,334 +251,431 @@
             font-size: 15px;
             font-family: 'Georgia', serif;
             resize: vertical;
+            transition: border 0.3s;
         }
-        #text-area textarea:focus { border-color: #ffdd77; outline: none; }
+        #text-area textarea:focus {
+            border-color: #ffdd77;
+            outline: none;
+        }
         #text-area .actions {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             justify-content: flex-end;
-            margin-top: 8px;
+            margin-top: 10px;
         }
         #text-area .actions button {
             background: #1a2a3a;
             color: #ccd;
             border: 1px solid #2a3a4a;
-            padding: 5px 16px;
+            padding: 6px 16px;
             border-radius: 20px;
             cursor: pointer;
+            transition: 0.2s;
             font-size: 13px;
         }
-        #text-area .actions button:hover { background: #2a3a4a; }
+        #text-area .actions button:hover {
+            background: #2a3a4a;
+            border-color: #4a6a8a;
+        }
+
         .footnote {
             color: #445577;
             font-size: 12px;
-            margin-top: 14px;
+            margin-top: 16px;
+            letter-spacing: 0.5px;
         }
-        .footnote span { color: #88aadd; }
+        .footnote span {
+            color: #88aadd;
+        }
 
         @media (max-width: 600px) {
-            #word-display { font-size: 30px; min-height: 90px; }
+            #word-display { font-size: 32px; min-height: 100px; }
             .controls { gap: 6px; }
             .controls input[type="range"] { width: 70px; }
             .controls button { min-width: 60px; font-size: 13px; padding: 5px 12px; }
+            .controls select { max-width: 120px; font-size: 12px; }
+            h1 { font-size: 22px; }
+        }
+        @media (max-width: 400px) {
+            #word-display { font-size: 26px; min-height: 80px; }
         }
     </style>
 </head>
 <body>
-<div id="stars"></div>
-<div id="app">
-    <div id="card">
-        <h1>📖 Читач со глас <small>избор на глас · прецизна брзина</small></h1>
+    <div id="stars"></div>
+    <div id="app">
+        <div id="card">
+            <h1>📖 Читач со глас <small>македонски · избор на глас · контрола на говор</small></h1>
+            <div class="badge-voice">🎤 Избери глас од листата</div>
 
-        <div class="controls">
-            <label>
-                Глас
-                <select id="voiceSelect"></select>
-            </label>
-            <label>
-                Доцнење (ms)
-                <input type="range" id="delaySlider" min="50" max="1500" value="400" step="10">
-                <input type="number" id="delayInput" value="400" min="50" max="1500" step="10" style="width:60px;">
-            </label>
-            <button id="startBtn">▶ Читај</button>
-            <button id="pauseBtn" class="secondary" disabled>⏸ Паузирај</button>
-            <button id="resetBtn" class="secondary">⟲ Ресетирај</button>
-        </div>
-
-        <div id="word-display">👆 Залепи текст и притисни „Читај“</div>
-
-        <div id="progress-bar"><div id="progress-fill"></div></div>
-        <div id="info">
-            <span id="wordCounter">0 / 0</span>
-            <span class="status" id="status">Подготвен</span>
-        </div>
-
-        <div id="text-area">
-            <textarea id="bookText" placeholder="Залепи македонски текст овде...">Ова е пример за читање со избор на глас. Можете да ја прилагодите брзината во милисекунди. Изберете глас кој најдобро ви одговара.</textarea>
-            <div class="actions">
-                <button id="loadSampleBtn">📄 Пример</button>
-                <button id="clearTextBtn">🗑 Исчисти</button>
+            <div class="controls">
+                <label>
+                    Глас
+                    <select id="voiceSelect"></select>
+                </label>
+                <label>
+                    Доцнење (ms)
+                    <input type="range" id="delaySlider" min="50" max="1500" value="400" step="10">
+                    <input type="number" id="delayInput" value="400" min="50" max="1500" step="10">
+                </label>
+                <button id="startBtn">▶ Читај</button>
+                <button id="pauseBtn" class="secondary" disabled>⏸ Паузирај</button>
+                <button id="resetBtn" class="secondary">⟲ Ресетирај</button>
+                <button id="voiceToggle" class="voice-toggle on">🔊 Глас вкл.</button>
             </div>
+
+            <div id="word-display">👆 Залепи текст и притисни „Читај“</div>
+
+            <div id="progress-bar"><div id="progress-fill"></div></div>
+            <div id="info">
+                <span id="wordCounter">0 / 0</span>
+                <span class="status" id="status">Подготвен</span>
+            </div>
+
+            <div id="text-area">
+                <textarea id="bookText" placeholder="Овде залепи го текстот на македонски...">Ова е пример за читање со глас. Можете да ја залепите вашата книга и да читате збор по збор. Прилагодете го доцнењето и изберете глас кој најдобро ви одговара. Препорачуваме македонски, српски или бугарски глас.</textarea>
+                <div class="actions">
+                    <button id="loadSampleBtn">📄 Прикажи пример</button>
+                    <button id="clearTextBtn">🗑 Исчисти</button>
+                </div>
+            </div>
+            <div class="footnote">✦ <span>Доцнењето</span> е време помеѓу зборовите (помало = побрзо) ✦</div>
         </div>
-        <div class="footnote">✦ <span>Доцнењето</span> е време помеѓу зборовите (помало = побрзо) ✦</div>
     </div>
-</div>
 
-<script>
-    // Ѕвезди
-    for (let i = 0; i < 180; i++) {
-        const star = document.createElement('div');
-        star.className = 'star';
-        star.style.left = Math.random()*100+'%';
-        star.style.top = Math.random()*100+'%';
-        const s = Math.random()*2+0.5;
-        star.style.width = s+'px'; star.style.height = s+'px';
-        star.style.opacity = Math.random()*0.5+0.15;
-        star.style.animationDelay = Math.random()*5+'s';
-        star.style.animationDuration = (2+Math.random()*4)+'s';
-        document.getElementById('stars').appendChild(star);
-    }
-
-    // DOM
-    const wordDisplay = document.getElementById('word-display');
-    const voiceSelect = document.getElementById('voiceSelect');
-    const delaySlider = document.getElementById('delaySlider');
-    const delayInput = document.getElementById('delayInput');
-    const startBtn = document.getElementById('startBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const bookText = document.getElementById('bookText');
-    const wordCounter = document.getElementById('wordCounter');
-    const statusEl = document.getElementById('status');
-    const progressFill = document.getElementById('progress-fill');
-    const loadSampleBtn = document.getElementById('loadSampleBtn');
-    const clearTextBtn = document.getElementById('clearTextBtn');
-
-    // Состојба
-    let words = [], currentIndex = 0, isPlaying = false, isPaused = false, timerId = null;
-    let delay = 400; // ms
-    let speechSynth = window.speechSynthesis;
-    let currentUtterance = null;
-    let voices = [];
-
-    function splitWords(text) {
-        return text.match(/[\p{L}\p{N}']+|[.,!?;:…—\-"“”‘’()]+/gu) || [];
-    }
-
-    function updateProgress() {
-        const total = words.length, done = currentIndex;
-        progressFill.style.width = total > 0 ? (done/total*100)+'%' : '0%';
-        wordCounter.textContent = `${done} / ${total}`;
-    }
-
-    function speakWord(word) {
-        if (!speechSynth) return;
-        if (currentUtterance) speechSynth.cancel();
-        const utterance = new SpeechSynthesisUtterance(word);
-        const selectedVoice = voiceSelect.value;
-        if (selectedVoice) {
-            const voice = voices.find(v => v.name === selectedVoice);
-            if (voice) utterance.voice = voice;
+    <script>
+        // ─── Ѕвезди ───
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 180; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            const size = Math.random() * 2.2 + 0.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.opacity = Math.random() * 0.5 + 0.15;
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = (2 + Math.random() * 4) + 's';
+            starsContainer.appendChild(star);
         }
-        utterance.rate = 0.9;
-        utterance.pitch = 1.0;
-        utterance.volume = 1.0;
-        currentUtterance = utterance;
-        speechSynth.speak(utterance);
-    }
 
-    function showWord(index) {
-        if (index >= words.length) { stopReading(); wordDisplay.textContent = '🎉 Крај!'; statusEl.textContent = 'Завршено'; return; }
-        const word = words[index];
-        wordDisplay.textContent = word;
-        wordDisplay.classList.add('pulse');
-        wordDisplay.classList.remove('speaking');
-        setTimeout(() => wordDisplay.classList.remove('pulse'), 150);
-        currentIndex = index;
-        updateProgress();
-        statusEl.textContent = `Чита (${index+1}/${words.length})`;
-        speakWord(word);
-    }
+        // ─── DOM ───
+        const wordDisplay = document.getElementById('word-display');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const delaySlider = document.getElementById('delaySlider');
+        const delayInput = document.getElementById('delayInput');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const bookText = document.getElementById('bookText');
+        const wordCounter = document.getElementById('wordCounter');
+        const statusEl = document.getElementById('status');
+        const progressFill = document.getElementById('progress-fill');
+        const loadSampleBtn = document.getElementById('loadSampleBtn');
+        const clearTextBtn = document.getElementById('clearTextBtn');
+        const voiceToggleBtn = document.getElementById('voiceToggle');
 
-    function startReading() {
-        if (words.length === 0) {
-            const text = bookText.value.trim();
-            if (!text) { alert('Внеси текст!'); return; }
-            words = splitWords(text);
-            if (!words.length) { alert('Нема зборови.'); return; }
-            currentIndex = 0;
-            updateProgress();
+        // ─── Состојба ───
+        let words = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isPaused = false;
+        let timerId = null;
+        let delay = 400; // ms
+        let voiceEnabled = true;
+        let speechSynth = window.speechSynthesis;
+        let currentUtterance = null;
+        let voices = [];
+
+        // ─── Помошни ───
+        function splitWords(text) {
+            return text.match(/[\p{L}\p{N}']+|[.,!?;:…—\-"“”‘’()]+/gu) || [];
         }
-        if (isPlaying && !isPaused) return;
-        if (isPaused) {
-            isPaused = false; isPlaying = true;
-            startBtn.textContent = '▶ Читај';
-            pauseBtn.textContent = '⏸ Паузирај';
-            pauseBtn.disabled = false;
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                if (isPaused) return;
-                const next = currentIndex + 1;
-                if (next >= words.length) { stopReading(); return; }
-                showWord(next);
-            }, delay);
-            return;
-        }
-        // старт
-        isPlaying = true; isPaused = false;
-        startBtn.textContent = '▶ Читај';
-        pauseBtn.textContent = '⏸ Паузирај';
-        pauseBtn.disabled = false;
-        statusEl.textContent = 'Чита...';
-        if (currentIndex === 0) showWord(0);
-        else showWord(currentIndex);
-        clearInterval(timerId);
-        timerId = setInterval(() => {
-            if (isPaused) return;
-            const next = currentIndex + 1;
-            if (next >= words.length) { stopReading(); return; }
-            showWord(next);
-        }, delay);
-    }
 
-    function pauseReading() {
-        if (isPlaying && !isPaused) {
-            isPaused = true;
-            statusEl.textContent = 'Паузиран';
-            pauseBtn.textContent = '▶ Продолжи';
-            clearInterval(timerId); timerId = null;
-            if (speechSynth) speechSynth.cancel();
+        function updateProgress() {
+            const total = words.length;
+            const done = currentIndex;
+            const pct = total > 0 ? (done / total) * 100 : 0;
+            progressFill.style.width = Math.min(pct, 100) + '%';
+            wordCounter.textContent = `${done} / ${total}`;
+        }
+
+        function speakWord(word) {
+            if (!voiceEnabled || !speechSynth) return;
+            if (currentUtterance) speechSynth.cancel();
+            const utterance = new SpeechSynthesisUtterance(word);
+            const selectedVoice = voiceSelect.value;
+            if (selectedVoice) {
+                const voice = voices.find(v => v.name === selectedVoice);
+                if (voice) utterance.voice = voice;
+            }
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            currentUtterance = utterance;
+            speechSynth.speak(utterance);
+        }
+
+        function showWord(index) {
+            if (index >= words.length) {
+                stopReading();
+                wordDisplay.textContent = '🎉 Крај на текстот!';
+                statusEl.textContent = 'Завршено';
+                return;
+            }
+            const word = words[index];
+            wordDisplay.textContent = word;
+            wordDisplay.classList.add('pulse');
             wordDisplay.classList.remove('speaking');
-        } else if (isPaused) {
-            isPaused = false;
-            statusEl.textContent = 'Продолжува...';
-            pauseBtn.textContent = '⏸ Паузирај';
-            if (isPlaying) {
+            setTimeout(() => wordDisplay.classList.remove('pulse'), 150);
+            currentIndex = index;
+            updateProgress();
+            statusEl.textContent = `Чита (${index+1}/${words.length})`;
+            speakWord(word);
+        }
+
+        function startReading() {
+            if (words.length === 0) {
+                const text = bookText.value.trim();
+                if (!text) {
+                    alert('Внеси текст или залепи книга!');
+                    return;
+                }
+                words = splitWords(text);
+                if (words.length === 0) {
+                    alert('Нема зборови за читање.');
+                    return;
+                }
+                currentIndex = 0;
+                updateProgress();
+            }
+            if (isPlaying && !isPaused) return;
+            if (isPaused) {
+                // Продолжи
+                isPaused = false;
+                isPlaying = true;
+                statusEl.textContent = 'Продолжува...';
+                startBtn.textContent = '▶ Читај';
+                pauseBtn.textContent = '⏸ Паузирај';
+                pauseBtn.disabled = false;
+                clearInterval(timerId);
                 timerId = setInterval(() => {
                     if (isPaused) return;
                     const next = currentIndex + 1;
-                    if (next >= words.length) { stopReading(); return; }
+                    if (next >= words.length) {
+                        stopReading();
+                        return;
+                    }
+                    showWord(next);
+                }, delay);
+                return;
+            }
+            // Старт
+            isPlaying = true;
+            isPaused = false;
+            startBtn.textContent = '▶ Читај';
+            pauseBtn.textContent = '⏸ Паузирај';
+            pauseBtn.disabled = false;
+            statusEl.textContent = 'Чита...';
+            if (currentIndex === 0) {
+                showWord(0);
+            } else {
+                showWord(currentIndex);
+            }
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (isPaused) return;
+                const next = currentIndex + 1;
+                if (next >= words.length) {
+                    stopReading();
+                    return;
+                }
+                showWord(next);
+            }, delay);
+        }
+
+        function pauseReading() {
+            if (isPlaying && !isPaused) {
+                isPaused = true;
+                statusEl.textContent = 'Паузиран';
+                pauseBtn.textContent = '▶ Продолжи';
+                startBtn.textContent = '▶ Читај';
+                clearInterval(timerId);
+                timerId = null;
+                if (speechSynth) speechSynth.cancel();
+                wordDisplay.classList.remove('speaking');
+            } else if (isPaused) {
+                isPaused = false;
+                statusEl.textContent = 'Продолжува...';
+                pauseBtn.textContent = '⏸ Паузирај';
+                startBtn.textContent = '▶ Читај';
+                if (isPlaying) {
+                    timerId = setInterval(() => {
+                        if (isPaused) return;
+                        const next = currentIndex + 1;
+                        if (next >= words.length) {
+                            stopReading();
+                            return;
+                        }
+                        showWord(next);
+                    }, delay);
+                }
+            }
+        }
+
+        function stopReading() {
+            clearInterval(timerId);
+            timerId = null;
+            isPlaying = false;
+            isPaused = false;
+            startBtn.textContent = '▶ Читај';
+            pauseBtn.textContent = '⏸ Паузирај';
+            pauseBtn.disabled = true;
+            statusEl.textContent = 'Завршено';
+            if (speechSynth) speechSynth.cancel();
+            wordDisplay.classList.remove('speaking');
+        }
+
+        function resetAll() {
+            clearInterval(timerId);
+            timerId = null;
+            isPlaying = false;
+            isPaused = false;
+            startBtn.textContent = '▶ Читај';
+            pauseBtn.textContent = '⏸ Паузирај';
+            pauseBtn.disabled = true;
+            currentIndex = 0;
+            wordDisplay.textContent = '👆 Залепи текст и притисни „Читај“';
+            statusEl.textContent = 'Подготвен';
+            words = [];
+            updateProgress();
+            progressFill.style.width = '0%';
+            wordCounter.textContent = '0 / 0';
+            if (speechSynth) speechSynth.cancel();
+            wordDisplay.classList.remove('speaking');
+        }
+
+        // ─── Пополни гласови со приоритет: mk > sr > bg > останати ───
+        function populateVoices() {
+            voices = speechSynth ? speechSynth.getVoices() : [];
+            voiceSelect.innerHTML = '';
+            if (!voices.length) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '⚠️ Нема достапни гласови';
+                voiceSelect.appendChild(opt);
+                return;
+            }
+            // Приоритет: македонски, српски, бугарски, па останати
+            const priority = ['mk', 'sr', 'bg'];
+            const sorted = [...voices].sort((a, b) => {
+                const langA = a.lang.substring(0, 2);
+                const langB = b.lang.substring(0, 2);
+                const idxA = priority.indexOf(langA);
+                const idxB = priority.indexOf(langB);
+                if (idxA !== -1 && idxB === -1) return -1;
+                if (idxB !== -1 && idxA === -1) return 1;
+                if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+                return a.name.localeCompare(b.name);
+            });
+            sorted.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                const langMap = { 'mk': '🇲🇰', 'sr': '🇷🇸', 'bg': '🇧🇬' };
+                const flag = langMap[v.lang.substring(0,2)] || '';
+                opt.textContent = `${flag} ${v.name} (${v.lang})`;
+                voiceSelect.appendChild(opt);
+            });
+            // Избери прв македонски, ако го има, инаку прв српски
+            const first = voices.find(v => v.lang.startsWith('mk')) ||
+                          voices.find(v => v.lang.startsWith('sr')) ||
+                          voices.find(v => v.lang.startsWith('bg')) ||
+                          voices[0];
+            if (first) voiceSelect.value = first.name;
+        }
+
+        // ─── Иницијализација на гласови ───
+        if (speechSynth) {
+            speechSynth.onvoiceschanged = () => { populateVoices(); };
+            // Повикај веднаш за Chrome
+            setTimeout(populateVoices, 100);
+        }
+
+        // ─── Слушачи ───
+        startBtn.addEventListener('click', startReading);
+        pauseBtn.addEventListener('click', pauseReading);
+        resetBtn.addEventListener('click', resetAll);
+
+        delaySlider.addEventListener('input', () => {
+            delay = parseInt(delaySlider.value);
+            delayInput.value = delay;
+            if (isPlaying && !isPaused) {
+                clearInterval(timerId);
+                timerId = setInterval(() => {
+                    if (isPaused) return;
+                    const next = currentIndex + 1;
+                    if (next >= words.length) {
+                        stopReading();
+                        return;
+                    }
                     showWord(next);
                 }, delay);
             }
-        }
-    }
-
-    function stopReading() {
-        clearInterval(timerId); timerId = null;
-        isPlaying = false; isPaused = false;
-        startBtn.textContent = '▶ Читај';
-        pauseBtn.textContent = '⏸ Паузирај';
-        pauseBtn.disabled = true;
-        statusEl.textContent = 'Завршено';
-        if (speechSynth) speechSynth.cancel();
-        wordDisplay.classList.remove('speaking');
-    }
-
-    function resetAll() {
-        clearInterval(timerId); timerId = null;
-        isPlaying = false; isPaused = false;
-        startBtn.textContent = '▶ Читај';
-        pauseBtn.textContent = '⏸ Паузирај';
-        pauseBtn.disabled = true;
-        currentIndex = 0;
-        wordDisplay.textContent = '👆 Залепи текст и притисни „Читај“';
-        statusEl.textContent = 'Подготвен';
-        words = [];
-        updateProgress();
-        progressFill.style.width = '0%';
-        wordCounter.textContent = '0 / 0';
-        if (speechSynth) speechSynth.cancel();
-        wordDisplay.classList.remove('speaking');
-    }
-
-    // Пополни гласови
-    function populateVoices() {
-        voices = speechSynth ? speechSynth.getVoices() : [];
-        voiceSelect.innerHTML = '';
-        if (!voices.length) {
-            const opt = document.createElement('option');
-            opt.value = '';
-            opt.textContent = 'Нема достапни гласови';
-            voiceSelect.appendChild(opt);
-            return;
-        }
-        // Преферирај словенски гласови
-        const preferred = ['mk', 'bg', 'sr', 'hr', 'sl', 'ru', 'pl', 'cs', 'sk'];
-        const sorted = [...voices].sort((a,b) => {
-            const langA = a.lang.substring(0,2);
-            const langB = b.lang.substring(0,2);
-            const idxA = preferred.indexOf(langA);
-            const idxB = preferred.indexOf(langB);
-            if (idxA !== -1 && idxB === -1) return -1;
-            if (idxB !== -1 && idxA === -1) return 1;
-            return a.name.localeCompare(b.name);
         });
-        sorted.forEach(v => {
-            const opt = document.createElement('option');
-            opt.value = v.name;
-            opt.textContent = `${v.name} (${v.lang})`;
-            voiceSelect.appendChild(opt);
+        delayInput.addEventListener('change', () => {
+            let v = parseInt(delayInput.value) || 400;
+            v = Math.min(1500, Math.max(50, v));
+            delayInput.value = v;
+            delaySlider.value = v;
+            delay = v;
+            if (isPlaying && !isPaused) {
+                clearInterval(timerId);
+                timerId = setInterval(() => {
+                    if (isPaused) return;
+                    const next = currentIndex + 1;
+                    if (next >= words.length) {
+                        stopReading();
+                        return;
+                    }
+                    showWord(next);
+                }, delay);
+            }
         });
-        // Избери прв македонски ако има
-        const mk = voices.find(v => v.lang.startsWith('mk'));
-        if (mk) voiceSelect.value = mk.name;
-    }
 
-    // Иницијализација на гласови
-    if (speechSynth) {
-        speechSynth.onvoiceschanged = () => { populateVoices(); };
-        populateVoices(); // веднаш за Chrome
-    }
+        voiceToggleBtn.addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            voiceToggleBtn.textContent = voiceEnabled ? '🔊 Глас вкл.' : '🔇 Глас искл.';
+            voiceToggleBtn.classList.toggle('on', voiceEnabled);
+            if (!voiceEnabled && speechSynth) {
+                speechSynth.cancel();
+                wordDisplay.classList.remove('speaking');
+            }
+        });
 
-    // Слушачи
-    startBtn.addEventListener('click', startReading);
-    pauseBtn.addEventListener('click', pauseReading);
-    resetBtn.addEventListener('click', resetAll);
+        loadSampleBtn.addEventListener('click', () => {
+            const sample = `Ова е пример за читање со глас на македонски јазик. 
+            Можете да ја залепите вашата книга и да читате збор по збор. 
+            Прилагодете го доцнењето според вашите потреби. 
+            Изберете глас од листата – препорачуваме македонски, српски или бугарски. 
+            Уживајте во читањето!`;
+            bookText.value = sample;
+            resetAll();
+        });
 
-    delaySlider.addEventListener('input', () => {
-        delay = parseInt(delaySlider.value);
-        delayInput.value = delay;
-        if (isPlaying && !isPaused) {
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                if (isPaused) return;
-                const next = currentIndex + 1;
-                if (next >= words.length) { stopReading(); return; }
-                showWord(next);
-            }, delay);
-        }
-    });
-    delayInput.addEventListener('change', () => {
-        let v = parseInt(delayInput.value) || 400;
-        v = Math.min(1500, Math.max(50, v));
-        delayInput.value = v;
-        delaySlider.value = v;
-        delay = v;
-        if (isPlaying && !isPaused) {
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                if (isPaused) return;
-                const next = currentIndex + 1;
-                if (next >= words.length) { stopReading(); return; }
-                showWord(next);
-            }, delay);
-        }
-    });
+        clearTextBtn.addEventListener('click', () => {
+            bookText.value = '';
+            resetAll();
+        });
 
-    loadSampleBtn.addEventListener('click', () => {
-        bookText.value = `Ова е пример за читање со избор на глас. 
-        Можете да ја прилагодите брзината во милисекунди. 
-        Изберете глас кој најдобро ви одговара. 
-        Доколку нема македонски глас, пробајте бугарски или српски – тие се најблиски.`;
+        bookText.addEventListener('input', resetAll);
+
+        // ─── Старт ───
         resetAll();
-    });
-    clearTextBtn.addEventListener('click', () => { bookText.value = ''; resetAll(); });
-    bookText.addEventListener('input', resetAll);
+        loadSampleBtn.click();
 
-    resetAll();
-    loadSampleBtn.click();
-</script>
+        console.log('📖 Читач со глас подготвен!');
+    </script>
 </body>
 </html>

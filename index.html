@@ -1,16 +1,12 @@
 <!DOCTYPE html>
 <html lang="mk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Брз читач со глас (македонски)</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Читач со глас – македонски</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        /* Основни стилови */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: #0a0a20;
             font-family: 'Georgia', 'Times New Roman', serif;
@@ -20,14 +16,12 @@
             align-items: center;
             min-height: 100vh;
             overflow: hidden;
+            padding: 20px;
         }
-
         #stars {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             pointer-events: none;
             z-index: 0;
         }
@@ -42,32 +36,27 @@
             0% { opacity: 0.2; }
             100% { opacity: 0.9; }
         }
-
         #app {
             position: relative;
             z-index: 1;
-            max-width: 850px;
+            max-width: 820px;
             width: 100%;
-            padding: 20px;
-            text-align: center;
         }
-
         #card {
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 200, 100, 0.15);
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,200,100,0.15);
             border-radius: 40px;
             padding: 30px 25px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.7);
-            transition: all 0.3s ease;
         }
-
         h1 {
             color: #ffdd88;
             font-size: 28px;
             font-weight: bold;
             text-shadow: 0 0 30px rgba(255,200,100,0.3);
-            margin-bottom: 10px;
+            text-align: center;
+            margin-bottom: 6px;
             letter-spacing: 1px;
         }
         h1 small {
@@ -78,81 +67,65 @@
             margin-top: 4px;
             letter-spacing: 0;
         }
-
-        #controls-top {
+        .controls {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
             justify-content: center;
             align-items: center;
-            margin: 15px 0 20px;
+            margin: 18px 0 16px;
         }
-
-        #controls-top label {
+        .controls label {
             color: #aac;
             font-size: 14px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        #controls-top input[type="range"] {
+        .controls input[type="range"] {
             width: 100px;
             accent-color: #ffdd77;
             background: #334;
             height: 4px;
             border-radius: 4px;
         }
-        #controls-top input[type="number"] {
+        .controls input[type="number"] {
             width: 55px;
             padding: 4px;
             background: #223;
             border: 1px solid #445;
             border-radius: 8px;
             color: #fff;
-            font-size: 16px;
+            font-size: 14px;
             text-align: center;
         }
-        #controls-top button {
+        .controls button {
             background: #ffdd77;
             color: #0a0a20;
             border: none;
             border-radius: 30px;
-            padding: 8px 18px;
+            padding: 8px 20px;
             font-weight: bold;
             cursor: pointer;
             transition: 0.2s;
             font-size: 15px;
             box-shadow: 0 0 20px rgba(255,200,100,0.2);
         }
-        #controls-top button:hover {
-            transform: scale(1.04);
-            box-shadow: 0 0 30px rgba(255,200,100,0.4);
-        }
-        #controls-top button.secondary {
+        .controls button:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(255,200,100,0.4); }
+        .controls button.secondary {
             background: #446;
             color: #fff;
             box-shadow: none;
         }
-        #controls-top button.secondary:hover {
-            background: #558;
-        }
-        #controls-top .voice-select {
-            background: #223;
-            color: #ccd;
-            border: 1px solid #445;
-            border-radius: 20px;
-            padding: 6px 14px;
-            font-size: 14px;
-            cursor: pointer;
-            max-width: 160px;
-        }
+        .controls button.secondary:hover { background: #558; }
+        .controls button:disabled { opacity: 0.4; pointer-events: none; }
 
-        #word-display {
+        #wordDisplay {
             min-height: 120px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 44px;
+            font-size: 46px;
             font-weight: bold;
             color: #ffdd88;
             text-shadow: 0 0 40px rgba(255,200,100,0.5);
@@ -163,41 +136,41 @@
             margin: 10px 0;
             transition: all 0.3s ease;
             word-break: break-word;
+            text-align: center;
         }
-        #word-display.pulse {
-            transform: scale(1.06);
+        #wordDisplay.pulse {
+            transform: scale(1.05);
             text-shadow: 0 0 70px rgba(255,200,100,0.9);
         }
 
-        #progress-bar {
+        #progressWrap {
             width: 100%;
             height: 4px;
             background: #334;
             border-radius: 4px;
-            margin: 20px 0 10px;
+            margin: 16px 0 8px;
             overflow: hidden;
         }
-        #progress-fill {
+        #progressFill {
             height: 100%;
             width: 0%;
             background: linear-gradient(90deg, #88ddff, #ffdd77);
             border-radius: 4px;
             transition: width 0.3s ease;
         }
-
-        #info {
+        #statusBar {
             display: flex;
             justify-content: space-between;
             color: #667799;
             font-size: 13px;
             font-family: 'Courier New', monospace;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
-        #text-input-area {
+        #textArea {
             margin-top: 20px;
         }
-        #text-input-area textarea {
+        #textArea textarea {
             width: 100%;
             height: 120px;
             background: #111a2a;
@@ -210,18 +183,15 @@
             resize: vertical;
             transition: border 0.3s;
         }
-        #text-input-area textarea:focus {
-            border-color: #ffdd77;
-            outline: none;
-        }
-        #text-input-area .actions {
+        #textArea textarea:focus { border-color: #ffdd77; outline: none; }
+        #textArea .actions {
             display: flex;
-            flex-wrap: wrap;
             gap: 10px;
             justify-content: flex-end;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
-        #text-input-area .actions button {
+        #textArea .actions button {
             background: #334;
             color: #fff;
             border: none;
@@ -230,22 +200,20 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        #text-input-area .actions button:hover {
-            background: #446;
-        }
+        #textArea .actions button:hover { background: #446; }
 
         .footnote {
             color: #445577;
             font-size: 12px;
+            text-align: center;
             margin-top: 18px;
             letter-spacing: 0.5px;
         }
 
         @media (max-width: 600px) {
-            #word-display { font-size: 30px; min-height: 90px; }
-            #controls-top { gap: 6px; }
-            #controls-top input[type="range"] { width: 70px; }
-            #controls-top .voice-select { max-width: 120px; font-size: 12px; }
+            #wordDisplay { font-size: 32px; min-height: 90px; }
+            .controls { gap: 8px; }
+            .controls input[type="range"] { width: 70px; }
         }
     </style>
 </head>
@@ -253,95 +221,80 @@
     <div id="stars"></div>
     <div id="app">
         <div id="card">
-            <h1>📖 Читач со глас <small>македонски · збор по збор + говор</small></h1>
+            <h1>📖 Читач со глас <small>македонски · слушај и читај</small></h1>
 
-            <div id="controls-top">
+            <div class="controls">
                 <label>
                     Брзина
-                    <input type="range" id="speedSlider" min="60" max="500" value="200" step="10">
-                    <input type="number" id="speedInput" value="200" min="60" max="500" step="10">
+                    <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.1" value="1.0">
+                    <input type="number" id="speedInput" value="1.0" min="0.5" max="2.5" step="0.1">
                 </label>
                 <button id="startBtn">▶ Стартувај</button>
                 <button id="pauseBtn" class="secondary" disabled>⏸ Пауза</button>
                 <button id="resetBtn" class="secondary">⟲ Ресетирај</button>
-                <button id="voiceToggle" class="secondary" style="background:#2a4a6a;">🔊 Глас Вкл.</button>
-                <select id="voiceSelect" class="voice-select" title="Избери глас"></select>
             </div>
 
-            <div id="word-display">👆 Залепи текст и стартувај</div>
+            <div id="wordDisplay">👆 Залепи текст и стартувај</div>
 
-            <div id="progress-bar"><div id="progress-fill"></div></div>
-            <div id="info">
+            <div id="progressWrap"><div id="progressFill"></div></div>
+            <div id="statusBar">
                 <span id="wordCounter">0 / 0</span>
-                <span id="status">Подготвен</span>
-                <span id="voiceStatus">🔊 исклучен</span>
+                <span id="statusLabel">Подготвен</span>
             </div>
 
-            <div id="text-input-area">
-                <textarea id="bookText" placeholder="Залепи го текстот (македонски) овде...">Ова е пример за читање со глас на македонски. Секој збор се прикажува и се изговара. Може да ја прилагодите брзината и да изберете глас.</textarea>
+            <div id="textArea">
+                <textarea id="bookInput" placeholder="Залепи го текстот од книгата (македонски)…">Ова е пример за читање со глас на македонски јазик. Можете да ја залепите вашата книга и да ја слушате секој збор. Прилагодете ја брзината според желбата.</textarea>
                 <div class="actions">
-                    <button id="loadSampleBtn">📄 Пример</button>
-                    <button id="clearTextBtn">🗑 Исчисти</button>
+                    <button id="loadExampleBtn">📄 Пример</button>
+                    <button id="clearBtn">🗑 Исчисти</button>
                 </div>
             </div>
-            <div class="footnote">✦ Притисни „Стартувај“ за читање + глас ✦</div>
+            <div class="footnote">✦ Кликни „Стартувај“ – зборовите ќе се читаат гласно ✦</div>
         </div>
     </div>
 
     <script>
-        // ─── Ѕвезди ───
-        (function initStars() {
-            const container = document.getElementById('stars');
-            for (let i = 0; i < 180; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                const size = Math.random() * 2.2 + 0.5;
-                star.style.width = size + 'px';
-                star.style.height = size + 'px';
-                star.style.opacity = Math.random() * 0.6 + 0.15;
-                star.style.animationDelay = Math.random() * 5 + 's';
-                star.style.animationDuration = (2 + Math.random() * 4) + 's';
-                container.appendChild(star);
-            }
-        })();
+        // ─── Ѕвезди ──────────────────────────────────────
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 180; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            const size = Math.random() * 2.2 + 0.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.opacity = Math.random() * 0.6 + 0.15;
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = (2 + Math.random() * 4) + 's';
+            starsContainer.appendChild(star);
+        }
 
-        // ─── DOM референци ───
-        const wordDisplay = document.getElementById('word-display');
+        // ─── DOM елементи ───────────────────────────────
+        const wordDisplay = document.getElementById('wordDisplay');
         const speedSlider = document.getElementById('speedSlider');
         const speedInput = document.getElementById('speedInput');
         const startBtn = document.getElementById('startBtn');
         const pauseBtn = document.getElementById('pauseBtn');
         const resetBtn = document.getElementById('resetBtn');
-        const bookText = document.getElementById('bookText');
+        const bookInput = document.getElementById('bookInput');
         const wordCounter = document.getElementById('wordCounter');
-        const statusEl = document.getElementById('status');
-        const progressFill = document.getElementById('progress-fill');
-        const loadSampleBtn = document.getElementById('loadSampleBtn');
-        const clearTextBtn = document.getElementById('clearTextBtn');
-        const voiceToggle = document.getElementById('voiceToggle');
-        const voiceSelect = document.getElementById('voiceSelect');
-        const voiceStatus = document.getElementById('voiceStatus');
+        const statusLabel = document.getElementById('statusLabel');
+        const progressFill = document.getElementById('progressFill');
+        const loadExampleBtn = document.getElementById('loadExampleBtn');
+        const clearBtn = document.getElementById('clearBtn');
 
-        // ─── Состојба ───
+        // ─── Состојба ────────────────────────────────────
         let words = [];
         let currentIndex = 0;
         let isPlaying = false;
         let isPaused = false;
         let timerId = null;
-        let speed = 200; // wpm
-
-        // Гласовна состојба
-        let speechEnabled = true;
+        let speechUtterance = null;
         let speechSynth = window.speechSynthesis;
-        let voices = [];
-        let currentVoice = null;
-        let utterance = null;
-        let isSpeaking = false;
-        let speechQueue = []; // за редослед (не е потребно бидејќи читаме еден по еден)
+        let currentSpeed = 1.0;
 
-        // ─── Помошни функции ───
+        // ─── Помошни функции ────────────────────────────
         function splitWords(text) {
             // ги дели зборовите и интерпункциските знаци
             const matches = text.match(/[\p{L}\p{N}']+|[.,!?;:…—\-"“”‘’]+/gu);
@@ -357,63 +310,69 @@
         }
 
         function speakWord(word, callback) {
-            if (!speechEnabled || !window.speechSynthesis) {
+            // користиме Web Speech API – македонски
+            if (!window.speechSynthesis) {
                 if (callback) callback();
                 return;
             }
-            // Ако има тековен говор, прекини го
+            // ако има активен говор, прекини
             if (speechSynth.speaking) {
                 speechSynth.cancel();
             }
-            utterance = new SpeechSynthesisUtterance(word);
+            const utterance = new SpeechSynthesisUtterance(word);
             utterance.lang = 'mk-MK'; // македонски
-            if (currentVoice) {
-                utterance.voice = currentVoice;
-            }
-            // Брзина на говор малку побавна од читањето
-            utterance.rate = Math.min(1.2, Math.max(0.6, (speed / 250) * 0.9));
+            utterance.rate = currentSpeed;
             utterance.pitch = 1.0;
-            utterance.volume = 1;
-            utterance.onend = function() {
-                isSpeaking = false;
+            utterance.volume = 1.0;
+            // по завршување на зборот, повикај го callback
+            utterance.onend = () => {
                 if (callback) callback();
             };
-            utterance.onerror = function(e) {
-                console.warn('Грешка при говор:', e);
-                isSpeaking = false;
+            utterance.onerror = (e) => {
+                // ако има грешка, сепак продолжи
                 if (callback) callback();
             };
-            isSpeaking = true;
             speechSynth.speak(utterance);
+            // чуваме референца за да можеме да прекинеме
+            speechUtterance = utterance;
         }
 
-        function showWord(index, withSpeech = true) {
+        function showWord(index, speak = true) {
             if (index >= words.length) {
                 stopReading();
                 wordDisplay.textContent = '🎉 Крај на текстот!';
-                statusEl.textContent = 'Завршено';
+                statusLabel.textContent = 'Завршено';
                 return;
             }
             const word = words[index];
             wordDisplay.textContent = word;
             wordDisplay.classList.add('pulse');
-            setTimeout(() => wordDisplay.classList.remove('pulse'), 150);
+            setTimeout(() => wordDisplay.classList.remove('pulse'), 200);
             currentIndex = index;
             updateProgress();
-            statusEl.textContent = `Читам (${index+1}/${words.length})`;
+            statusLabel.textContent = `Читам (${index+1}/${words.length})`;
 
-            // Гласовно читање
-            if (withSpeech && speechEnabled) {
-                speakWord(word);
-            } else if (!speechEnabled) {
-                // ако е исклучен говор, не чита
+            if (speak) {
+                // Изговарај го зборот, но само ако не сме паузирани
+                if (!isPaused) {
+                    speakWord(word, () => {
+                        // по завршување на говорот, автоматски премини на следниот
+                        if (isPlaying && !isPaused) {
+                            const next = currentIndex + 1;
+                            if (next < words.length) {
+                                showWord(next, true);
+                            } else {
+                                stopReading();
+                            }
+                        }
+                    });
+                }
             }
         }
 
-        // ─── Контрола на читање ───
         function startReading() {
             if (words.length === 0) {
-                const text = bookText.value.trim();
+                const text = bookInput.value.trim();
                 if (!text) {
                     alert('Внеси текст или залепи книга!');
                     return;
@@ -426,244 +385,145 @@
                 currentIndex = 0;
                 updateProgress();
             }
-            if (isPlaying && !isPaused) return;
+            if (isPlaying && !isPaused) return; // веќе игра
 
             if (isPaused) {
                 // продолжи
                 isPaused = false;
                 isPlaying = true;
-                statusEl.textContent = 'Продолжува...';
+                statusLabel.textContent = 'Продолжува...';
                 startBtn.textContent = '▶ Игра';
                 pauseBtn.textContent = '⏸ Пауза';
                 pauseBtn.disabled = false;
-                clearInterval(timerId);
-                timerId = setInterval(() => {
-                    if (isPaused) return;
-                    const next = currentIndex + 1;
-                    if (next >= words.length) {
-                        stopReading();
-                        return;
-                    }
-                    showWord(next);
-                }, 60000 / speed);
+                // покажи го сегашниот збор и изговори го
+                if (currentIndex < words.length) {
+                    showWord(currentIndex, true);
+                }
                 return;
             }
 
-            // старт од почеток
+            // старт од почеток или од каде што е
             isPlaying = true;
             isPaused = false;
             startBtn.textContent = '▶ Игра';
             pauseBtn.textContent = '⏸ Пауза';
             pauseBtn.disabled = false;
-            statusEl.textContent = 'Чита...';
+            statusLabel.textContent = 'Чита...';
+
             if (currentIndex === 0) {
-                showWord(0);
+                showWord(0, true);
             } else {
-                showWord(currentIndex);
+                showWord(currentIndex, true);
             }
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                if (isPaused) return;
-                const next = currentIndex + 1;
-                if (next >= words.length) {
-                    stopReading();
-                    return;
-                }
-                showWord(next);
-            }, 60000 / speed);
         }
 
         function pauseReading() {
             if (isPlaying && !isPaused) {
                 isPaused = true;
-                statusEl.textContent = 'Паузиран';
+                statusLabel.textContent = 'Паузиран';
                 pauseBtn.textContent = '▶ Продолжи';
                 startBtn.textContent = '▶ Игра';
-                clearInterval(timerId);
-                timerId = null;
-                if (speechSynth && speechSynth.speaking) {
+                // прекини го тековниот говор
+                if (speechSynth.speaking) {
                     speechSynth.cancel();
+                }
+                // го запираме тајмерот (ако го имаме)
+                if (timerId) {
+                    clearInterval(timerId);
+                    timerId = null;
                 }
             } else if (isPaused) {
                 // продолжи
                 isPaused = false;
-                statusEl.textContent = 'Продолжува...';
+                statusLabel.textContent = 'Продолжува...';
                 pauseBtn.textContent = '⏸ Пауза';
                 startBtn.textContent = '▶ Игра';
-                if (isPlaying) {
-                    clearInterval(timerId);
-                    timerId = setInterval(() => {
-                        if (isPaused) return;
-                        const next = currentIndex + 1;
-                        if (next >= words.length) {
-                            stopReading();
-                            return;
-                        }
-                        showWord(next);
-                    }, 60000 / speed);
+                // покажи го тековниот збор со говор
+                if (currentIndex < words.length) {
+                    showWord(currentIndex, true);
+                } else {
+                    stopReading();
                 }
             }
         }
 
         function stopReading() {
-            clearInterval(timerId);
-            timerId = null;
             isPlaying = false;
             isPaused = false;
+            if (speechSynth.speaking) {
+                speechSynth.cancel();
+            }
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+            }
             startBtn.textContent = '▶ Стартувај';
             pauseBtn.textContent = '⏸ Пауза';
             pauseBtn.disabled = true;
-            statusEl.textContent = 'Завршено';
-            if (speechSynth) speechSynth.cancel();
+            statusLabel.textContent = 'Завршено';
         }
 
         function resetAll() {
-            clearInterval(timerId);
-            timerId = null;
+            stopReading();
             isPlaying = false;
             isPaused = false;
             startBtn.textContent = '▶ Стартувај';
             pauseBtn.textContent = '⏸ Пауза';
             pauseBtn.disabled = true;
             currentIndex = 0;
-            wordDisplay.textContent = '👆 Залепи текст и стартувај';
-            statusEl.textContent = 'Подготвен';
-            if (speechSynth) speechSynth.cancel();
             words = [];
-            updateProgress();
+            wordDisplay.textContent = '👆 Залепи текст и стартувај';
+            statusLabel.textContent = 'Подготвен';
             progressFill.style.width = '0%';
             wordCounter.textContent = '0 / 0';
-        }
-
-        // ─── Гласови ───
-        function loadVoices() {
-            voices = speechSynth.getVoices();
-            voiceSelect.innerHTML = '';
-            // пребарај македонски глас
-            let mkVoice = null;
-            let fallback = null;
-            voices.forEach((v, i) => {
-                const opt = document.createElement('option');
-                opt.value = i;
-                opt.textContent = v.name + ' (' + v.lang + ')';
-                voiceSelect.appendChild(opt);
-                if (v.lang.startsWith('mk')) mkVoice = v;
-                if (i === 0) fallback = v;
-            });
-            // избор на глас
-            if (mkVoice) {
-                currentVoice = mkVoice;
-                voiceSelect.value = voices.indexOf(mkVoice);
-            } else if (fallback) {
-                currentVoice = fallback;
-                voiceSelect.value = 0;
-            }
-            // ако има избран, примени
-            if (voiceSelect.value !== '') {
-                const idx = parseInt(voiceSelect.value);
-                currentVoice = voices[idx] || null;
-            }
-        }
-
-        // бидејќи гласовите се вчитуваат асинхроно
-        if (window.speechSynthesis) {
-            speechSynth.onvoiceschanged = function() {
-                loadVoices();
-            };
-            // пробај веднаш
-            setTimeout(loadVoices, 200);
-        } else {
-            voiceStatus.textContent = '⚠️ Глас не е поддржан';
-            voiceToggle.disabled = true;
-            voiceSelect.disabled = true;
-        }
-
-        // ─── Слушачи за глас ───
-        voiceToggle.addEventListener('click', function() {
-            speechEnabled = !speechEnabled;
-            this.textContent = speechEnabled ? '🔊 Глас Вкл.' : '🔇 Глас Искл.';
-            voiceStatus.textContent = speechEnabled ? '🔊 вклучен' : '🔇 исклучен';
-            if (!speechEnabled && speechSynth && speechSynth.speaking) {
+            if (speechSynth.speaking) {
                 speechSynth.cancel();
             }
+        }
+
+        // ─── Слушачи на настани ──────────────────────
+
+        // Брзина
+        speedSlider.addEventListener('input', () => {
+            const val = parseFloat(speedSlider.value);
+            speedInput.value = val.toFixed(1);
+            currentSpeed = val;
+        });
+        speedInput.addEventListener('change', () => {
+            let val = parseFloat(speedInput.value) || 1.0;
+            val = Math.min(2.5, Math.max(0.5, val));
+            speedInput.value = val.toFixed(1);
+            speedSlider.value = val;
+            currentSpeed = val;
         });
 
-        voiceSelect.addEventListener('change', function() {
-            const idx = parseInt(this.value);
-            if (!isNaN(idx) && voices[idx]) {
-                currentVoice = voices[idx];
-                // ако моментално зборува, прекини и репродуцирај го тековниот збор со нов глас
-                if (speechEnabled && isPlaying && !isPaused) {
-                    if (speechSynth.speaking) speechSynth.cancel();
-                    // нема потреба да повторуваме збор, само следниот ќе користи нов глас
-                }
-            }
-        });
-
-        // ─── Слушачи за контроли ───
         startBtn.addEventListener('click', startReading);
         pauseBtn.addEventListener('click', pauseReading);
         resetBtn.addEventListener('click', resetAll);
 
-        speedSlider.addEventListener('input', () => {
-            speed = parseInt(speedSlider.value);
-            speedInput.value = speed;
-            if (isPlaying && !isPaused) {
-                clearInterval(timerId);
-                timerId = setInterval(() => {
-                    if (isPaused) return;
-                    const next = currentIndex + 1;
-                    if (next >= words.length) {
-                        stopReading();
-                        return;
-                    }
-                    showWord(next);
-                }, 60000 / speed);
-            }
-        });
-        speedInput.addEventListener('change', () => {
-            let val = parseInt(speedInput.value) || 200;
-            val = Math.min(500, Math.max(60, val));
-            speedInput.value = val;
-            speedSlider.value = val;
-            speed = val;
-            if (isPlaying && !isPaused) {
-                clearInterval(timerId);
-                timerId = setInterval(() => {
-                    if (isPaused) return;
-                    const next = currentIndex + 1;
-                    if (next >= words.length) {
-                        stopReading();
-                        return;
-                    }
-                    showWord(next);
-                }, 60000 / speed);
-            }
-        });
-
-        loadSampleBtn.addEventListener('click', () => {
-            const sample = `Ова е пример за брзо читање со глас на македонски јазик. 
-            Можете да ја залепите вашата книга и да ја читате збор по збор, 
-            а секој збор ќе биде изговорен. Прилагодете ја брзината и изберете глас. 
-            Уживајте во читањето!`;
-            bookText.value = sample;
+        loadExampleBtn.addEventListener('click', () => {
+            const example = `Ова е пример за читање со глас на македонски јазик. 
+            Можете да ја залепите вашата книга и да ја слушате секој збор. 
+            Прилагодете ја брзината според желбата. 
+            Уживајте во слушањето!`;
+            bookInput.value = example;
             resetAll();
         });
 
-        clearTextBtn.addEventListener('click', () => {
-            bookText.value = '';
+        clearBtn.addEventListener('click', () => {
+            bookInput.value = '';
             resetAll();
         });
 
-        bookText.addEventListener('input', resetAll);
+        // Кога ќе се промени текстот, ресетирај
+        bookInput.addEventListener('input', resetAll);
 
-        // ─── иницијално ───
+        // ─── Иницијално ──────────────────────────────────
         resetAll();
-        loadSampleBtn.click();
-        // ако гласовите се веќе вчитани
-        setTimeout(loadVoices, 500);
+        // Постави пример
+        loadExampleBtn.click();
 
-        console.log('📖 Читач со глас подготвен!');
+        console.log('📖 Читач со глас подготвен (македонски)');
     </script>
 </body>
 </html>
